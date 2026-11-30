@@ -1,0 +1,12 @@
+{
+  "domain": "ups_snmp_ha",
+  "name": "UPS Wali",
+  "version": "3.0.0",
+  "documentation": "https://ups.fenjilab.com",
+  "integration_type": "device",
+  "requirements": [],
+  "after_dependencies": ["bluetooth"],
+  "config_flow": true,
+  "codeowners": ["@baibai"],
+  "iot_class": "cloud_polling"
+}

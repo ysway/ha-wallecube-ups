@@ -1,0 +1,136 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "设置 UPS Wali",
+        "description": "输入瓦力云 API 地址与访问令牌以发现 UPS。 令牌留空时设置纯本地设备。",
+        "data": {
+          "api_url": "API 地址",
+          "token": "访问令牌"
+        }
+      },
+      "select_device": {
+        "title": "选择 UPS",
+        "description": "此瓦力云账号下有 {device_count} 台 UPS，请选择要监控的设备。",
+        "data": {
+          "device_id": "UPS"
+        }
+      },
+      "scan_interval": {
+        "title": "设置刷新间隔",
+        "description": "设置 {device_name} 的刷新间隔。默认每 30 秒刷新一次。",
+        "data": {
+          "scan_interval": "刷新间隔（秒）"
+        }
+      },
+      "reauth_confirm": {
+        "title": "更新瓦力云访问令牌",
+        "description": "为 {device_name} 输入新的访问令牌。",
+        "data": {
+          "token": "访问令牌"
+        }
+      },
+      "local": {
+        "title": "本地 UPS 数据源",
+        "description": "为同一台 UPS 配置一个或多个来源。优先级依次为 USB、NUT、蓝牙、瓦力云。可留空以禁用对应来源。",
+        "data": {
+          "usb_port": "USB 物理端口（如 1-1.4）",
+          "nut_host": "NUT 服务器",
+          "nut_port": "NUT TCP 端口",
+          "nut_ups": "NUT 的 UPS 名称",
+          "ble_address": "蓝牙广播地址",
+          "scan_interval": "轮询间隔（秒）"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "瓦力云拒绝了此访问令牌。",
+      "cannot_connect": "无法读取瓦力云 API，请检查地址和网络。",
+      "rate_limited": "瓦力云已限制请求频率，请稍后再试。",
+      "no_devices": "这个瓦力云账号未返回 UPS 设备。",
+      "device_not_found": "该瓦力云账号无法访问之前配置的 UPS。",
+      "source_required": "请至少配置一个本地数据源。",
+      "invalid_nut_host": "请输入主机名或 IP，端口单独填写。",
+      "invalid_nut_ups": "请输入有效的 NUT UPS 名称。",
+      "invalid_ble_address": "请输入格式如 AA:BB:CC:DD:EE:FF 的蓝牙广播地址。",
+      "source_in_use": "该数据源已被另一条目使用。",
+      "invalid_usb_port": "请输入 Linux USB 端口路径，例如 1-1.4。",
+      "usb_port_in_use": "此端口已绑定到另一台 UPS。"
+    },
+    "abort": {
+      "already_configured": "这台 UPS 已配置。",
+      "device_not_found": "找不到选中的 UPS。",
+      "reauth_successful": "访问令牌已更新。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "轮询与 USB 连接",
+        "description": "配置 {device_name} 的数据源与刷新间隔。 为同一台 UPS 配置一个或多个来源。优先级依次为 USB、NUT、蓝牙、瓦力云。可留空以禁用对应来源。",
+        "data": {
+          "scan_interval": "轮询间隔（秒）",
+          "usb_port": "USB 物理端口（如 1-1.4）",
+          "nut_host": "NUT 服务器",
+          "nut_port": "NUT TCP 端口",
+          "nut_ups": "NUT 的 UPS 名称",
+          "ble_address": "蓝牙广播地址"
+        }
+      }
+    },
+    "error": {
+      "invalid_usb_port": "请输入 Linux USB 端口路径，例如 1-1.4。",
+      "usb_port_in_use": "此端口已绑定到另一台 UPS。",
+      "source_required": "请至少配置一个本地数据源。",
+      "invalid_nut_host": "请输入主机名或 IP，端口单独填写。",
+      "invalid_nut_ups": "请输入有效的 NUT UPS 名称。",
+      "invalid_ble_address": "请输入格式如 AA:BB:CC:DD:EE:FF 的蓝牙广播地址。",
+      "source_in_use": "该数据源已被另一条目使用。"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "input_power": {
+        "name": "估算输入功率"
+      },
+      "telemetry_source": {
+        "name": "遥测数据源",
+        "state": {
+          "usb": "本地 USB",
+          "cloud": "瓦力云",
+          "nut": "NUT",
+          "ble": "蓝牙"
+        }
+      },
+      "last_report": {
+        "name": "最近遥测时间"
+      },
+      "system_firmware": {
+        "name": "系统固件"
+      },
+      "ups_firmware": {
+        "name": "UPS 固件"
+      }
+    },
+    "binary_sensor": {
+      "mains_power": {
+        "name": "市电供电"
+      },
+      "battery_charging": {
+        "name": "电池充电"
+      },
+      "battery_discharging": {
+        "name": "电池放电"
+      },
+      "overload": {
+        "name": "过载"
+      },
+      "cloud_connected": {
+        "name": "UPS 云端连接"
+      },
+      "telemetry_stale": {
+        "name": "遥测数据过期"
+      }
+    }
+  }
+}

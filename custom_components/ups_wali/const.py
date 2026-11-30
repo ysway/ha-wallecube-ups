@@ -1,0 +1,8 @@
+DOMAIN = "ups_snmp_ha"
+WALI_URL = "https://ups.fenjilab.com"
+DEFAULT_API_URL = f"{WALI_URL}/api/v1/cs/devices?page=1"
+DEFAULT_SCAN_INTERVAL = 30
+LEGACY_SCAN_INTERVAL = 5
+MIN_SCAN_INTERVAL = 5
+MAX_SCAN_INTERVAL = 3600
+TELEMETRY_MAX_AGE = 120
