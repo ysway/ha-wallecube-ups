@@ -6,9 +6,9 @@ Home Assistant 自定义集成，用于在同一设备页监控瓦力 UPS。3.0.
 
 ## 来源与许可
 
-原 Home Assistant 集成及其背景讨论见 [瀚思彼岸：瓦力 UPS（瓦力方程） Home Assistant 集成 wali ups](https://bbs.hassbian.com/thread-30442-1-1.html)，原作者为论坛用户 `yg2366355538`。本仓库保留原集成的域 `ups_snmp_ha`、设备标识和现有传感器 ID，以兼容原有配置。原始论坛发布内容及随附代码中未找到明确的开源许可证声明；在取得权利人对本项目再发布的许可或确认适用许可证前，请勿将其视为已获授权的开源代码再分发。
+本项目基于瀚思彼岸用户 `yg2366355538` 分享的 UPS Wali，按原帖允许转载的条件发布并标明出处。沿用集成域 `ups_snmp_ha`、设备标识和传感器 ID，以兼容现有配置。转载许可的范围见原帖。 [瀚思彼岸原帖](https://bbs.hassbian.com/thread-30442-1-1.html)
 
-BLE 协议及设备支持可参考 [zuyan9/ha-wallecube-ble](https://github.com/zuyan9/ha-wallecube-ble)。该上游仓库标示为 0BSD；本集成的 BLE 后端为独立实现，并在文档中注明其协议参考。发行包中的图标/品牌素材来自该上游项目，随附的 `LICENSE.wallecube-ble` 记录了相应 0BSD 许可。原集成许可仍待权利人确认；随附素材的许可不覆盖原始集成代码。
+蓝牙遥测参考 zuyan9 的 WalleCube BLE 协议。发行包中的图标和标志来自该项目，适用随附的 `LICENSE.wallecube-ble` 中记录的 0BSD 许可。 [蓝牙项目](https://github.com/zuyan9/ha-wallecube-ble)
 
 ## 数据源与优先级
 
