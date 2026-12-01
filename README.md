@@ -29,11 +29,11 @@ Home Assistant 自定义集成，用于在同一设备页监控瓦力 UPS。支�
 
 Home Assistant Marketplace 用户可以打开仓库并安装 **UPS Wali**。按钮使用 My Home Assistant 跳转到你的实例。 [自定义仓库说明](https://www.home-assistant.io/integrations/marketplace/#custom-repositories)
 
-[![在 Marketplace 打开 UPS Wali 仓库](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=ysway&repository=ups_wali&category=integration)
+[![在 Marketplace 打开 UPS Wali 仓库](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=ysway&repository=ha-wallecube-ups&category=integration)
 
 已安装 HACS 时，也可以按集成类型添加此自定义仓库，再下载最新版。
 
-[![将 UPS Wali 仓库添加到 HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ysway&repository=ups_wali&category=integration)
+[![将 UPS Wali 仓库添加到 HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ysway&repository=ha-wallecube-ups&category=integration)
 
 手动安装时，将发行包中的 `custom_components/ups_snmp_ha` 放入 HA 配置目录。由 3.0.0 或更早的手动安装升级时，先将旧的 `custom_components/ups_wali` 移到 `custom_components` 之外备份，再安装 3.1.0 并重启。现有配置条目通过域 `ups_snmp_ha` 继续加载。
 
