@@ -25,7 +25,7 @@ from .const import (
     TELEMETRY_MAX_AGE,
     WALI_URL,
 )
-from .local import LocalError, async_read_local
+from .local import AUTO_USB_PORT, PORT_PATTERN, LocalError, async_read_local
 from .nut import async_read_nut
 
 _LOGGER = logging.getLogger(__name__)
@@ -124,6 +124,7 @@ class WaliSnapshot:
     source: str = "cloud"
     local_fields: frozenset[str] = frozenset()
     field_sources: dict[str, str] = field(default_factory=dict)
+    usb_port: str | None = None
 
     @property
     def cloud_connected(self) -> bool | None:
@@ -320,6 +321,7 @@ class WaliCoordinator(DataUpdateCoordinator[WaliSnapshot]):
         primary = "cloud"
         last_report = cloud.last_report
         stale = cloud.stale
+        usb_port = None
         for name in ("ble", "nut", "usb"):
             if name not in self._local_samples:
                 continue
@@ -338,6 +340,8 @@ class WaliCoordinator(DataUpdateCoordinator[WaliSnapshot]):
                 log.update(measured)
                 sources.update(dict.fromkeys(measured, name))
                 primary, last_report, stale = name, sampled_at, False
+                if name == "usb":
+                    usb_port = fields.get("_usb_port")
         return WaliSnapshot(
             cloud.device,
             log,
@@ -346,6 +350,7 @@ class WaliCoordinator(DataUpdateCoordinator[WaliSnapshot]):
             primary,
             frozenset(key for key, source in sources.items() if source == "usb"),
             sources,
+            usb_port,
         )
 
     def _publish_supplement(self, task: asyncio.Task) -> None:
@@ -395,8 +400,20 @@ class WaliCoordinator(DataUpdateCoordinator[WaliSnapshot]):
             return WaliSnapshot.from_device(await self._read_cloud(), datetime.now(UTC))
         pending = self._schedule_local()
         if self._usb_port:
+            reserved = ()
+            if self._usb_port == AUTO_USB_PORT:
+                reserved = tuple(
+                    sorted(
+                        port
+                        for entry in self.hass.config_entries.async_entries(DOMAIN)
+                        if entry.entry_id != self._entry.entry_id
+                        and PORT_PATTERN.fullmatch(
+                            port := entry.options.get("usb_port") or ""
+                        )
+                    )
+                )
             try:
-                fields = await async_read_local(self._usb_port)
+                fields = await async_read_local(self._usb_port, *reserved)
             except LocalError:
                 self._local_samples.pop("usb", None)
             else:

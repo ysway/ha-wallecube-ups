@@ -2,6 +2,7 @@
 
 import re
 from typing import Any
+from uuid import uuid4
 
 import voluptuous as vol
 from homeassistant import config_entries
@@ -22,6 +23,7 @@ from .const import (
     MAX_SCAN_INTERVAL,
     MIN_SCAN_INTERVAL,
 )
+from .local import AUTO_USB_PORT, PORT_PATTERN
 
 TOKEN_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 SOURCE_DEFAULTS = {
@@ -51,6 +53,7 @@ def source_options(user_input):
     }
     for key in ("usb_port", "nut_host", "nut_ups", "ble_address"):
         options[key] = options[key].strip()
+    options["usb_port"] = options["usb_port"].lower()
     options["nut_ups"] = options["nut_ups"] or "ups"
     options["ble_address"] = options["ble_address"].upper()
     return options
@@ -59,7 +62,7 @@ def source_options(user_input):
 def source_errors(hass, options, entry_id=None):
     errors = {}
     usb, host, address = (options[key] for key in SOURCE_KEYS)
-    if usb and not re.fullmatch(r"[1-9][0-9]*-[1-9][0-9]*(?:\.[1-9][0-9]*)*", usb):
+    if usb and usb != AUTO_USB_PORT and not PORT_PATTERN.fullmatch(usb):
         errors["usb_port"] = "invalid_usb_port"
     if host and (any(char.isspace() for char in host) or "/" in host or "@" in host):
         errors["nut_host"] = "invalid_nut_host"
@@ -71,7 +74,9 @@ def source_errors(hass, options, entry_id=None):
         if entry.entry_id == entry_id:
             continue
         if usb and entry.options.get("usb_port") == usb:
-            errors["usb_port"] = "usb_port_in_use"
+            errors["usb_port"] = (
+                "usb_auto_in_use" if usb == AUTO_USB_PORT else "usb_port_in_use"
+            )
         if address and entry.options.get("ble_address") == address:
             errors["ble_address"] = "source_in_use"
         if host and all(
@@ -162,6 +167,8 @@ class UPSWaliConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         f"[{identity}]:{options['nut_port']}/{options['nut_ups']}"
                     )
                 device_id = f"local:{primary}:{identity}"
+                if primary == "usb_port" and identity == AUTO_USB_PORT:
+                    device_id = f"{device_id}:{uuid4().hex}"
                 await self.async_set_unique_id(device_id)
                 self._abort_if_unique_id_configured()
                 return self.async_create_entry(

@@ -34,7 +34,7 @@
         "title": "Local UPS sources",
         "description": "Configure one or more sources for the same UPS. Priority is USB, NUT, Bluetooth, then Wali Cloud. Leave a field empty to disable its source.",
         "data": {
-          "usb_port": "USB physical port (e.g. 1-1.4)",
+          "usb_port": "USB port (auto or a physical path like 1-1.4)",
           "nut_host": "NUT server",
           "nut_port": "NUT TCP port",
           "nut_ups": "NUT UPS name",
@@ -54,7 +54,8 @@
       "invalid_nut_ups": "Enter a valid NUT UPS name.",
       "invalid_ble_address": "Enter a Bluetooth address like AA:BB:CC:DD:EE:FF.",
       "source_in_use": "This source is already configured for another entry.",
-      "invalid_usb_port": "Enter a Linux USB port path such as 1-1.4.",
+      "invalid_usb_port": "Enter auto or a Linux USB port path such as 1-1.4.",
+      "usb_auto_in_use": "Another UPS entry already uses automatic USB detection.",
       "usb_port_in_use": "Another configured UPS already uses this port."
     },
     "abort": {
@@ -70,7 +71,7 @@
         "description": "Set the data sources and polling interval for {device_name}. Configure one or more sources for the same UPS. Priority is USB, NUT, Bluetooth, then Wali Cloud. Leave a field empty to disable its source.",
         "data": {
           "scan_interval": "Polling interval (seconds)",
-          "usb_port": "USB physical port (e.g. 1-1.4)",
+          "usb_port": "USB port (auto or a physical path like 1-1.4)",
           "nut_host": "NUT server",
           "nut_port": "NUT TCP port",
           "nut_ups": "NUT UPS name",
@@ -79,7 +80,8 @@
       }
     },
     "error": {
-      "invalid_usb_port": "Enter a Linux USB port path such as 1-1.4.",
+      "invalid_usb_port": "Enter auto or a Linux USB port path such as 1-1.4.",
+      "usb_auto_in_use": "Another UPS entry already uses automatic USB detection.",
       "usb_port_in_use": "Another configured UPS already uses this port.",
       "source_required": "Configure at least one local source.",
       "invalid_nut_host": "Enter a hostname or IP and specify the port separately.",

@@ -344,6 +344,7 @@ class WaliSensor(WaliEntity, SensorEntity):
             return {
                 "usb_fields": sorted(data.local_fields),
                 "field_sources": data.field_sources,
+                "usb_port": data.usb_port,
             }
         if key == "status":
             log = data.log if self.available and data.telemetry_available else {}

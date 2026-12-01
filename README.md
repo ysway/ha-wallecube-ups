@@ -1,6 +1,6 @@
 # UPS Wali for Home Assistant
 
-Home Assistant 自定义集成，用于在同一设备页监控瓦力 UPS。3.0.0 支持 USB HID、Network UPS Tools（NUT）、Bluetooth LE（BLE）和瓦力云。遥测按 **USB → NUT → BLE → 云端** 顺序逐字段取值。具体可用来源取决于型号、固件和连接方式。
+Home Assistant 自定义集成，用于在同一设备页监控瓦力 UPS。支持 USB HID、Network UPS Tools（NUT）、Bluetooth LE（BLE）和瓦力云。遥测按 **USB → NUT → BLE → 云端** 顺序逐字段取值。具体可用来源取决于型号、固件和连接方式。
 
 > 本项目非瓦力官方产品。USB HID 和 BLE 使用本地协议，固件更新可能改变设备行为。首次部署后请逐项核对实体数值和断电状态，再用于关机或告警自动化。
 
@@ -25,11 +25,25 @@ Home Assistant 自定义集成，用于在同一设备页监控瓦力 UPS。3.0.
 
 云端已配置时，累计用电量沿用云端计数器，避免不同计数器切换时干扰 Recorder 的累计统计。纯本地条目可使用蓝牙提供的累计电量。
 
-## 安装
+## Installation
 
-将发行包中的 `custom_components/ups_wali` 目录复制或合并到 Home Assistant 配置目录下的 `custom_components/`，然后重启 Home Assistant。首次使用，在 **设置 → 设备与服务 → 添加集成** 中搜索 **UPS Wali**。已有安装通过合并该目录升级；不要删除旧集成后重装，以保留配置条目和实体注册表关联。
+Home Assistant Marketplace 用户可以打开仓库并安装 **UPS Wali**。按钮使用 My Home Assistant 跳转到你的实例。 [自定义仓库说明](https://www.home-assistant.io/integrations/marketplace/#custom-repositories)
 
-添加集成时可输入云端 API URL 和令牌来发现设备；若令牌留空，集成会进入本地数据源设置。纯本地设置至少要填写 USB 端口、NUT 主机或 BLE 地址之一。云端设备也可在集成选项中追加 USB、NUT、BLE。各来源在同一配置条目内组合。轮询周期可在选项中设置为 5–3600 秒，新配置默认 30 秒。令牌被拒绝时，按重新认证提示更新令牌。
+[![在 Marketplace 打开 UPS Wali 仓库](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=ysway&repository=ups_wali&category=integration)
+
+已安装 HACS 时，也可以按集成类型添加此自定义仓库，再下载最新版。
+
+[![将 UPS Wali 仓库添加到 HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ysway&repository=ups_wali&category=integration)
+
+手动安装时，将发行包中的 `custom_components/ups_snmp_ha` 放入 HA 配置目录。由 3.0.0 或更早的手动安装升级时，先将旧的 `custom_components/ups_wali` 移到 `custom_components` 之外备份，再安装 3.1.0 并重启。现有配置条目通过域 `ups_snmp_ha` 继续加载。
+
+### 添加集成
+
+安装后，按下面的按钮，或在 **设置 → 设备与服务 → 添加集成** 中搜索 **UPS Wali**。也可以打开已安装条目的配置选项。
+
+[![在 Home Assistant 中添加 UPS Wali 集成](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=ups_snmp_ha)
+
+可输入瓦力云 API 地址和令牌发现设备。令牌留空时进入本地设置，可配置 USB、NUT 或 BLE。云端条目也可以在选项中追加本地来源。轮询周期为 5–3600 秒，新配置默认 30 秒。
 
 ## 配置各来源
 
@@ -46,7 +60,7 @@ Home Assistant 自定义集成，用于在同一设备页监控瓦力 UPS。3.0.
 
 ### USB HID
 
-1. 将 UPS 直接连接到运行 HA 的 Linux 主机，并查出对应的 Linux 物理 USB 端口，例如 `1-1.4`。重新插拔后端口号或 hidraw 编号可能变化。
+1. 将 UPS 连接到运行 HA 的 Linux 主机。
 2. 在 Compose 中给 HA 服务添加只读设备目录绑定挂载。
 
    ```yaml
@@ -57,9 +71,9 @@ Home Assistant 自定义集成，用于在同一设备页监控瓦力 UPS。3.0.
    ```
 
    将该条目合并到现有的 `homeassistant.volumes`，再用 Compose 重建 HA 容器。读取设备还需要宿主机节点和容器的设备访问权限。
-3. 在集成选项的 USB 物理端口中填写对应端口。不要填 `/dev/hidrawN`；端口用于在插拔或节点编号变化后重新识别设备。
+3. 在集成选项的 USB 端口中填写 `auto`。每次轮询都会检查容器可见的 hidraw 节点。只有一个未被手动绑定的兼容 UPS 时，才会选择它。插拔后会在下次轮询重新识别。若有多个候选设备，填写对应的物理端口（例如 `1-1.4`）。只有一个集成条目可以使用 `auto`。
 
-USB 读取目前只解码已验证的 W150 HID 描述符和 Feature 报告布局。代码识别物理端口上的 UPS 接口 0，跳过接口 1 的键盘设备。描述符不匹配时自动回退到可用来源。
+USB 读取目前只解码已验证的 W150 HID 描述符和 Feature 报告布局。代码识别物理端口上的 UPS 接口 0，跳过接口 1 的键盘设备。无候选或匹配不唯一时，集成会回退到已配置的其他来源。USB 成功读取后，可在“遥测数据源”的 `usb_port` 属性查看识别到的物理端口。
 
 ### NUT
 
